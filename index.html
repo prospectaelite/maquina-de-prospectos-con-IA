@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Máquina de Prospectos™ | Sistema de Prospección con IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:     #007A65;
+    --teal-l:   #00B89A;
+    --teal-d:   #005546;
+    --orange:   #E8600A;
+    --orange-l: #FF7D2A;
+    --dark:     #0D1117;
+    --dark2:    #161C24;
+    --dark3:    #1E2733;
+    --mid:      #4A5568;
+    --light:    #F0F4F8;
+    --white:    #FFFFFF;
+    --gold:     #F9C74F;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ── UTILIDADES ─────────────────────────────────────────── */
+  .teal    { color: var(--teal-l); }
+  .orange  { color: var(--orange-l); }
+  .gold    { color: var(--gold); }
+  .strike  { text-decoration: line-through; opacity: .5; }
+  .center  { text-align: center; }
+  .bold    { font-weight: 700; }
+
+  h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; line-height: 1.1; }
+
+  /* ── ANIMACIONES ────────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50%      { transform: scale(1.04); }
+  }
+  @keyframes glow {
+    0%,100% { box-shadow: 0 0 20px rgba(0,184,154,.4); }
+    50%      { box-shadow: 0 0 50px rgba(0,184,154,.8), 0 0 80px rgba(0,184,154,.3); }
+  }
+  @keyframes ticker {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  @keyframes countUp {
+    from { opacity:0; transform: scale(.6); }
+    to   { opacity:1; transform: scale(1); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .fade-up { animation: fadeUp .7s ease both; }
+  .delay-1 { animation-delay: .1s; }
+  .delay-2 { animation-delay: .2s; }
+  .delay-3 { animation-delay: .3s; }
+  .delay-4 { animation-delay: .4s; }
+
+  /* ── TICKER SUPERIOR ────────────────────────────────────── */
+  .ticker-wrap {
+    background: var(--teal-d);
+    overflow: hidden;
+    padding: 10px 0;
+    border-bottom: 2px solid var(--teal-l);
+  }
+  .ticker-inner {
+    display: flex;
+    width: max-content;
+    animation: ticker 30s linear infinite;
+    gap: 80px;
+  }
+  .ticker-inner span {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--teal-l);
+    white-space: nowrap;
+  }
+  .ticker-inner span::before {
+    content: '▶ ';
+    color: var(--orange-l);
+  }
+
+  /* ── HERO ───────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 20px 80px;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,122,101,.35) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(232,96,10,.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,184,154,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,184,154,.06) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+  }
+  .badge-top {
+    display: inline-block;
+    background: rgba(0,184,154,.15);
+    border: 1px solid var(--teal-l);
+    color: var(--teal-l);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(42px, 9vw, 88px);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .hero h1 .brand {
+    display: block;
+    background: linear-gradient(90deg, var(--teal-l), #fff, var(--teal-l));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+  }
+  .hero h1 .sub-brand {
+    font-size: clamp(18px, 4vw, 36px);
+    color: var(--orange-l);
+    display: block;
+    font-weight: 400;
+    letter-spacing: 3px;
+    margin-top: 4px;
+    -webkit-text-fill-color: var(--orange-l);
+    background: none;
+  }
+  .hero-tagline {
+    font-size: clamp(16px, 3.5vw, 22px);
+    color: rgba(255,255,255,.75);
+    max-width: 680px;
+    margin: 24px auto 36px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .hero-tagline strong {
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  /* ── BOTÓN CTA ──────────────────────────────────────────── */
+  .btn-cta {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--orange), var(--orange-l));
+    color: var(--white);
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 20px 48px;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    animation: pulse 2.5s ease-in-out infinite, glow 3s ease-in-out infinite;
+    position: relative;
+    z-index: 2;
+    transition: transform .2s;
+  }
+  .btn-cta:hover { transform: scale(1.03); }
+  .btn-cta.teal-btn {
+    background: linear-gradient(135deg, var(--teal), var(--teal-l));
+    animation: pulse 2.5s ease-in-out infinite;
+    box-shadow: 0 0 30px rgba(0,184,154,.5);
+  }
+  .btn-sub {
+    display: block;
+    font-size: 12px;
+    color: rgba(255,255,255,.6);
+    margin-top: 10px;
+    letter-spacing: .5px;
+  }
+
+  /* ── HERO STATS ─────────────────────────────────────────── */
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(255,255,255,.1);
+    width: 100%;
+    max-width: 700px;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--teal-l);
+    line-height: 1;
+    animation: countUp .8s ease both;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: rgba(255,255,255,.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* ── SECCIONES ──────────────────────────────────────────── */
+  section { padding: 80px 20px; max-width: 780px; margin: 0 auto; }
+  .full-section { max-width: 100%; padding: 80px 0; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange-l);
+    margin-bottom: 12px;
+    display: block;
+  }
+  .section-title {
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .section-body {
+    font-size: 17px;
+    line-height: 1.75;
+    color: rgba(255,255,255,.75);
+    margin-bottom: 16px;
+  }
+
+  /* ── PROBLEMA / DOLOR ───────────────────────────────────── */
+  .pain-section {
+    background: var(--dark2);
+    border-top: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .pain-list {
+    list-style: none;
+    margin: 32px 0;
+  }
+  .pain-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    font-size: 17px;
+    color: rgba(255,255,255,.8);
+    line-height: 1.5;
+  }
+  .pain-list li:last-child { border-bottom: none; }
+  .pain-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    background: rgba(232,96,10,.15);
+    border: 1px solid rgba(232,96,10,.4);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-top: 2px;
+  }
+
+  /* ── SOLUCIÓN ───────────────────────────────────────────── */
+  .solution-card {
+    background: linear-gradient(135deg, rgba(0,122,101,.2), rgba(0,122,101,.05));
+    border: 1px solid rgba(0,184,154,.3);
+    border-radius: 16px;
+    padding: 40px 32px;
+    margin: 32px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .solution-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-l));
+  }
+
+  /* ── MÉTODO CERRAR ──────────────────────────────────────── */
+  .method-section {
+    background: var(--dark2);
+    border-top: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .cerrar-grid {
+    display: grid;
+    gap: 12px;
+    margin: 36px 0;
+    max-width: 780px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 20px;
+  }
+  .cerrar-step {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: var(--dark3);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 12px;
+    padding: 20px 24px;
+    transition: border-color .3s, transform .2s;
+  }
+  .cerrar-step:hover {
+    border-color: var(--teal-l);
+    transform: translateX(4px);
+  }
+  .cerrar-letter {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, var(--teal-d), var(--teal));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Oswald', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .cerrar-text h4 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .cerrar-text p {
+    font-size: 14px;
+    color: rgba(255,255,255,.55);
+    line-height: 1.5;
+  }
+
+  /* ── QUÉ INCLUYE ────────────────────────────────────────── */
+  .includes-grid {
+    display: grid;
+    gap: 16px;
+    margin: 36px 0;
+  }
+  .include-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: var(--dark3);
+    border: 1px solid rgba(0,184,154,.15);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color .3s;
+  }
+  .include-item:hover { border-color: rgba(0,184,154,.5); }
+  .include-icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    background: rgba(0,184,154,.12);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+  .include-text h4 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--teal-l);
+    margin-bottom: 4px;
+  }
+  .include-text p {
+    font-size: 14px;
+    color: rgba(255,255,255,.55);
+    line-height: 1.5;
+  }
+
+  /* ── PARA QUIÉN ES ──────────────────────────────────────── */
+  .audience-section {
+    background: var(--dark2);
+    border-top: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .audience-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 32px 0;
+    max-width: 780px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 20px;
+  }
+  @media(max-width:500px){ .audience-grid { grid-template-columns: 1fr; } }
+  .audience-card {
+    background: rgba(0,184,154,.07);
+    border: 1px solid rgba(0,184,154,.2);
+    border-radius: 12px;
+    padding: 20px;
+    font-size: 15px;
+    color: rgba(255,255,255,.8);
+    line-height: 1.5;
+  }
+  .audience-card::before {
+    content: '✓';
+    display: block;
+    font-size: 20px;
+    color: var(--teal-l);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .no-card {
+    background: rgba(232,96,10,.07);
+    border-color: rgba(232,96,10,.2);
+  }
+  .no-card::before { content: '✗'; color: var(--orange-l); }
+
+  /* ── COMPARATIVA ────────────────────────────────────────── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 32px 0;
+    font-size: 15px;
+  }
+  .compare-table th {
+    padding: 14px 16px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .compare-table th:first-child { text-align: left; color: rgba(255,255,255,.4); background: var(--dark3); }
+  .compare-table th.bad  { background: rgba(232,96,10,.15); color: var(--orange-l); border-radius: 10px 10px 0 0; }
+  .compare-table th.good { background: rgba(0,184,154,.2);  color: var(--teal-l);   border-radius: 10px 10px 0 0; }
+  .compare-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    vertical-align: middle;
+  }
+  .compare-table td:first-child { color: rgba(255,255,255,.6); font-size: 13px; }
+  .compare-table td.bad  { background: rgba(232,96,10,.05);  color: rgba(255,255,255,.5); text-align: center; }
+  .compare-table td.good { background: rgba(0,184,154,.07);  color: var(--teal-l); font-weight: 700; text-align: center; }
+
+  /* ── TESTIMONIALES ──────────────────────────────────────── */
+  .testimonials-bg {
+    background: var(--dark2);
+    border-top: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .testi-grid {
+    display: grid;
+    gap: 16px;
+    margin: 32px 0;
+    max-width: 780px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 20px;
+  }
+  .testi-card {
+    background: var(--dark3);
+    border: 1px solid rgba(255,255,255,.08);
+    border-left: 4px solid var(--teal-l);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .testi-stars { color: var(--gold); font-size: 16px; margin-bottom: 12px; }
+  .testi-text  { font-size: 15px; color: rgba(255,255,255,.8); line-height: 1.65; font-style: italic; margin-bottom: 16px; }
+  .testi-author { display: flex; align-items: center; gap: 12px; }
+  .testi-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--white);
+    flex-shrink: 0;
+  }
+  .testi-name { font-weight: 700; font-size: 15px; color: var(--white); }
+  .testi-role { font-size: 12px; color: rgba(255,255,255,.4); }
+
+  /* ── BONUS ──────────────────────────────────────────────── */
+  .bonus-section { background: var(--dark); }
+  .bonus-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px;
+    background: linear-gradient(135deg, rgba(249,199,79,.05), transparent);
+    border: 1px solid rgba(249,199,79,.2);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bonus-item::before {
+    content: 'BONUS';
+    position: absolute;
+    top: 12px; right: 16px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--gold);
+    opacity: .5;
+  }
+  .bonus-badge {
+    flex-shrink: 0;
+    width: 52px; height: 52px;
+    background: rgba(249,199,79,.15);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .bonus-text h4 { font-size: 17px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+  .bonus-text p  { font-size: 14px; color: rgba(255,255,255,.55); line-height: 1.5; }
+
+  /* ── GARANTÍA ───────────────────────────────────────────── */
+  .garantia-box {
+    background: linear-gradient(135deg, rgba(0,122,101,.15), rgba(0,122,101,.05));
+    border: 2px solid var(--teal);
+    border-radius: 20px;
+    padding: 40px 32px;
+    text-align: center;
+    margin: 32px 0;
+  }
+  .garantia-seal {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: var(--teal-d);
+    border: 4px solid var(--teal-l);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    font-family: 'Oswald', sans-serif;
+  }
+  .garantia-seal .num { font-size: 32px; font-weight: 700; color: var(--teal-l); line-height: 1; }
+  .garantia-seal .unit{ font-size: 11px; color: rgba(255,255,255,.6); letter-spacing: 1px; }
+
+  /* ── PRECIO ─────────────────────────────────────────────── */
+  .precio-box {
+    background: var(--dark2);
+    border: 2px solid rgba(0,184,154,.4);
+    border-radius: 20px;
+    padding: 48px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .precio-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-l), var(--orange));
+  }
+  .precio-badge {
+    display: inline-block;
+    background: var(--orange);
+    color: var(--white);
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 6px 20px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+  .precio-antes {
+    font-size: 18px;
+    color: rgba(255,255,255,.35);
+    text-decoration: line-through;
+    margin-bottom: 4px;
+  }
+  .precio-actual {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(64px, 14vw, 96px);
+    font-weight: 700;
+    color: var(--teal-l);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .precio-moneda {
+    font-size: 28px;
+    vertical-align: super;
+    color: var(--teal);
+  }
+  .precio-nota {
+    font-size: 14px;
+    color: rgba(255,255,255,.4);
+    margin-bottom: 32px;
+  }
+  .precio-includes {
+    list-style: none;
+    text-align: left;
+    margin: 24px 0 36px;
+    display: inline-block;
+  }
+  .precio-includes li {
+    font-size: 16px;
+    color: rgba(255,255,255,.8);
+    padding: 8px 0;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .precio-includes li::before {
+    content: '✓';
+    color: var(--teal-l);
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* ── URGENCIA ───────────────────────────────────────────── */
+  .urgencia-bar {
+    background: linear-gradient(135deg, rgba(232,96,10,.2), rgba(232,96,10,.05));
+    border: 1px solid rgba(232,96,10,.4);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .urgencia-icon { font-size: 28px; flex-shrink: 0; }
+  .urgencia-text { font-size: 15px; color: rgba(255,255,255,.8); line-height: 1.5; }
+  .urgencia-text strong { color: var(--orange-l); }
+
+  /* ── FAQ ────────────────────────────────────────────────── */
+  .faq-section { background: var(--dark2); border-top: 1px solid rgba(255,255,255,.06); }
+  .faq-item {
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    padding: 20px 0;
+  }
+  .faq-q {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .faq-q::before {
+    content: '?';
+    flex-shrink: 0;
+    width: 26px; height: 26px;
+    background: rgba(0,184,154,.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    color: var(--teal-l);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .faq-a { font-size: 15px; color: rgba(255,255,255,.6); line-height: 1.7; padding-left: 38px; }
+
+  /* ── FOOTER CTA ─────────────────────────────────────────── */
+  .footer-cta {
+    background: linear-gradient(180deg, var(--dark2) 0%, var(--teal-d) 100%);
+    padding: 80px 20px;
+    text-align: center;
+    border-top: 1px solid rgba(0,184,154,.3);
+  }
+  .footer-cta h2 {
+    font-size: clamp(28px, 6vw, 52px);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .footer-cta p {
+    font-size: 17px;
+    color: rgba(255,255,255,.65);
+    max-width: 560px;
+    margin: 0 auto 36px;
+    line-height: 1.6;
+  }
+  .footer-legal {
+    background: var(--dark);
+    padding: 24px 20px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,.3);
+    border-top: 1px solid rgba(255,255,255,.05);
+    line-height: 1.8;
+  }
+
+  /* ── STICKY CTA MOBILE ──────────────────────────────────── */
+  .sticky-cta {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--dark2);
+    border-top: 2px solid var(--teal-l);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    z-index: 100;
+    box-shadow: 0 -8px 32px rgba(0,0,0,.5);
+  }
+  .sticky-price {
+    font-family: 'Oswald', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--teal-l);
+    line-height: 1;
+  }
+  .sticky-price small {
+    display: block;
+    font-size: 11px;
+    color: rgba(255,255,255,.4);
+    font-family: 'Lato', sans-serif;
+    font-weight: 400;
+  }
+  .sticky-btn {
+    flex: 1;
+    background: linear-gradient(135deg, var(--orange), var(--orange-l));
+    color: var(--white);
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding: 14px 20px;
+    border-radius: 6px;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    display: block;
+  }
+
+  /* ── DIVIDERS ───────────────────────────────────────────── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,184,154,.4), transparent);
+    margin: 0;
+  }
+
+  /* ── RESPONSIVE ─────────────────────────────────────────── */
+  @media(max-width: 600px) {
+    section { padding: 56px 20px; }
+    .full-section { padding: 56px 0; }
+    .solution-card { padding: 28px 20px; }
+    .precio-box { padding: 36px 20px; }
+    .garantia-box { padding: 32px 20px; }
+    .compare-table { font-size: 13px; }
+    .compare-table td, .compare-table th { padding: 10px 10px; }
+    body { padding-bottom: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TICKER SUPERIOR -->
+<div class="ticker-wrap">
+  <div class="ticker-inner">
+    <span>Sistema Validado en Redes de Mercadeo</span>
+    <span>Prompts de IA Listos para Usar</span>
+    <span>Método C.E.R.R.A.R.™ Exclusivo</span>
+    <span>Acceso de Por Vida</span>
+    <span>Garantía 30 Días</span>
+    <span>Solo $199 MXN Pago Único</span>
+    <span>Sistema Validado en Redes de Mercadeo</span>
+    <span>Prompts de IA Listos para Usar</span>
+    <span>Método C.E.R.R.A.R.™ Exclusivo</span>
+    <span>Acceso de Por Vida</span>
+    <span>Garantía 30 Días</span>
+    <span>Solo $199 MXN Pago Único</span>
+  </div>
+</div>
+
+<!-- ════════════ HERO ════════════ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+
+  <span class="badge-top fade-up">🚀 Sistema de Prospección con IA para Network Marketing</span>
+
+  <h1 class="fade-up delay-1">
+    <span class="brand">Máquina de<br>Prospectos™</span>
+    <span class="sub-brand">con Inteligencia Artificial</span>
+  </h1>
+
+  <p class="hero-tagline fade-up delay-2">
+    Deja de perseguir contactos uno por uno.<br>
+    <strong>Conviértete en el sistema que recluta todos los días</strong> —
+    con IA, scripts probados y un método que se duplica solo.
+  </p>
+
+  <a href="https://wa.me/526678206761?text=Hola,%20quiero%20adquirir%20la%20M%C3%A1quina%20de%20Prospectos%20por%20%24199%20MXN" target="_blank" class="btn-cta fade-up delay-3">
+    Quiero mi Sistema Ahora →
+  </a>
+  <span class="btn-sub fade-up delay-4">Solo $199 MXN · Pago único · Acceso inmediato</span>
+
+  <div class="hero-stats fade-up delay-4">
+    <div class="stat-item">
+      <div class="stat-num">14</div>
+      <div class="stat-label">Capítulos del sistema</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">30+</div>
+      <div class="stat-label">Prompts listos para usar</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">30</div>
+      <div class="stat-label">Días de garantía</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Acceso de por vida</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════ DOLOR ════════════ -->
+<div class="pain-section full-section">
+  <section>
+    <span class="section-label">El problema real</span>
+    <h2 class="section-title">¿Te suena familiar<br><span class="orange">alguna de estas situaciones?</span></h2>
+
+    <ul class="pain-list">
+      <li>
+        <div class="pain-icon">😶</div>
+        Mandas mensajes y nadie te responde. Cambias el texto, pruebas otro mensaje… y el silencio continúa.
+      </li>
+      <li>
+        <div class="pain-icon">😩</div>
+        Tu lista de contactos se acabó y sientes que "ya no hay a quién más hablarle".
+      </li>
+      <li>
+        <div class="pain-icon">🔄</div>
+        Haces presentaciones que no cierran. El prospecto dice "lo pienso" y desaparece para siempre.
+      </li>
+      <li>
+        <div class="pain-icon">😤</div>
+        Cuando mencionas el negocio te dicen "eso es una pirámide" y no sabes qué responder.
+      </li>
+      <li>
+        <div class="pain-icon">📉</div>
+        Hablas con 100 personas al mes y conviertes a 1 o 2. El esfuerzo no vale el resultado.
+      </li>
+      <li>
+        <div class="pain-icon">🤖</div>
+        Sabes que la IA existe, pero no tienes idea de cómo usarla para tu negocio de red.
+      </li>
+    </ul>
+
+    <div class="solution-card">
+      <p style="font-size:18px; line-height:1.7; color:rgba(255,255,255,.85);">
+        El problema <strong style="color:var(--teal-l)">no eres tú</strong>.
+        No es tu producto, no es tu empresa.<br><br>
+        Es que nadie te enseñó a prospectar con un <strong style="color:var(--white)">sistema</strong>.
+        El distribuidor promedio habla con 100 personas y convierte a 2-3.
+        El prospector profesional habla con <strong style="color:var(--teal-l)">30 personas calificadas</strong>
+        y convierte a 8-12. La diferencia no es suerte — es método.
+      </p>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════ SOLUCIÓN ════════════ -->
+<section>
+  <span class="section-label">La solución</span>
+  <h2 class="section-title">Presenta la <span class="teal">Máquina de<br>Prospectos™</span></h2>
+
+  <p class="section-body">
+    Un sistema completo de 14 capítulos que integra metodologías probadas de network marketing
+    con el poder de la Inteligencia Artificial para que puedas prospectar, conectar y reclutar
+    todos los días — sin importar el tamaño de tu lista actual.
+  </p>
+  <p class="section-body">
+    No es un curso teórico. Es un <strong style="color:var(--white)">sistema operativo</strong>
+    con scripts listos, prompts de IA configurados y un método exclusivo que puedes duplicar en tu equipo desde el día 1.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════ MÉTODO CERRAR ════════════ -->
+<div class="method-section full-section">
+  <div style="max-width:780px; margin:0 auto; padding:0 20px;">
+    <span class="section-label">Tu arma secreta</span>
+    <h2 class="section-title">El Método <span class="teal">C.E.R.R.A.R.™</span></h2>
+    <p class="section-body">
+      El mecanismo único incluido en el sistema. No más improvisación —
+      cada conversación sigue un proceso que lleva al prospecto naturalmente desde el primer mensaje hasta el cierre.
+    </p>
+  </div>
+
+  <div class="cerrar-grid">
+    <div class="cerrar-step">
+      <div class="cerrar-letter">C</div>
+      <div class="cerrar-text">
+        <h4>Conectar</h4>
+        <p>Abres conversación genuina sin sonar a vendedor. El prospecto quiere seguir hablando.</p>
+      </div>
+    </div>
+    <div class="cerrar-step">
+      <div class="cerrar-letter">E</div>
+      <div class="cerrar-text">
+        <h4>Explorar</h4>
+        <p>Haces las preguntas correctas para descubrir sus motivaciones reales y situación actual.</p>
+      </div>
+    </div>
+    <div class="cerrar-step">
+      <div class="cerrar-letter">R</div>
+      <div class="cerrar-text">
+        <h4>Revelar el Dolor</h4>
+        <p>El prospecto verbaliza lo que no está funcionando. Eso es mucho más poderoso que cualquier argumento tuyo.</p>
+      </div>
+    </div>
+    <div class="cerrar-step">
+      <div class="cerrar-letter">R</div>
+      <div class="cerrar-text">
+        <h4>Reencuadrar</h4>
+        <p>Cambias su perspectiva: de empleado resignado a emprendedor en transición. La identidad cambia antes de la decisión.</p>
+      </div>
+    </div>
+    <div class="cerrar-step">
+      <div class="cerrar-letter">A</div>
+      <div class="cerrar-text">
+        <h4>Activar el Deseo</h4>
+        <p>Pintas la visión concreta de cómo sería su vida en 12 meses. No vendes el negocio — vendes su propia transformación.</p>
+      </div>
+    </div>
+    <div class="cerrar-step">
+      <div class="cerrar-letter">R</div>
+      <div class="cerrar-text">
+        <h4>Reclutar</h4>
+        <p>Invitas con postura y confianza. No suplicas ni presionas — ofreces una solución a su problema real.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════ QUÉ INCLUYE ════════════ -->
+<section>
+  <span class="section-label">Todo lo que obtienes</span>
+  <h2 class="section-title">14 Capítulos.<br><span class="orange">Un sistema completo.</span></h2>
+
+  <div class="includes-grid">
+    <div class="include-item">
+      <div class="include-icon">🎯</div>
+      <div class="include-text">
+        <h4>Sistema de Avatar y Score de Prospectos</h4>
+        <p>Identifica en 2 minutos si alguien va a entrar. Clasificación A-B-C para nunca perder tiempo con prospectos fríos.</p>
+      </div>
+    </div>
+    <div class="include-item">
+      <div class="include-icon">💬</div>
+      <div class="include-text">
+        <h4>Scripts por Tipo de Prospecto</h4>
+        <p>Mensajes específicos para el empleado frustrado, la mamá emprendedora, el vendedor tradicional y el escéptico del MLM.</p>
+      </div>
+    </div>
+    <div class="include-item">
+      <div class="include-icon">🤖</div>
+      <div class="include-text">
+        <h4>30+ Prompts de IA Listos para Usar</h4>
+        <p>Copia, pega y personaliza. Para abrir conversaciones, manejar objeciones, reactivar prospectos y crear contenido.</p>
+      </div>
+    </div>
+    <div class="include-item">
+      <div class="include-icon">🛡️</div>
+      <div class="include-text">
+        <h4>Anti-MLM Defense System™</h4>
+        <p>Respuestas psicológicas a "eso es pirámide", "no tengo tiempo" y "no tengo dinero". No con argumentos — con reencuadres.</p>
+      </div>
+    </div>
+    <div class="include-item">
+      <div class="include-icon">📋</div>
+      <div class="include-text">
+        <h4>Protocolo de los 7 Contactos</h4>
+        <p>El sistema de seguimiento que cierra el 80% de las afiliaciones. Cada mensaje con su prompt de IA incluido.</p>
+      </div>
+    </div>
+    <div class="include-item">
+      <div class="include-icon">🔥</div>
+      <div class="include-text">
+        <h4>Modo Bestia + Prospección Silenciosa</h4>
+        <p>Cómo operar cuando nadie responde y cómo atraer prospectos sin escribirles primero usando posicionamiento y contenido.</p>
+      </div>
+    </div>
+    <div class="include-item">
+      <div class="include-icon">📊</div>
+      <div class="include-text">
+        <h4>Casos Reales Analizados</h4>
+        <p>3 conversaciones completas, frase por frase, con análisis de qué funcionó, qué falló y por qué.</p>
+      </div>
+    </div>
+    <div class="include-item">
+      <div class="include-icon">✅</div>
+      <div class="include-text">
+        <h4>Checklist Operativo Diario</h4>
+        <p>5 contactos, 10 seguimientos, 1 publicación, 1 historia. El sistema de 30 minutos que construye una red en 90 días.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════ PARA QUIÉN ES ════════════ -->
+<div class="audience-section full-section">
+  <div style="max-width:780px; margin:0 auto; padding:0 20px;">
+    <span class="section-label">¿Es para ti?</span>
+    <h2 class="section-title">Este sistema es para ti <span class="teal">si...</span></h2>
+  </div>
+  <div class="audience-grid">
+    <div class="audience-card">Estás en network marketing y quieres resultados más consistentes sin depender de la suerte</div>
+    <div class="audience-card">Tu lista de contactos se acabó y necesitas un sistema para encontrar prospectos nuevos todos los días</div>
+    <div class="audience-card">Ya tienes equipo pero quieres darles un sistema duplicable que funcione sin ti</div>
+    <div class="audience-card">Quieres usar IA en tu prospección pero no sabes por dónde empezar</div>
+    <div class="audience-card">Estás cansado de hacer presentaciones que no cierran y seguimientos que no responden</div>
+    <div class="audience-card">Eres nuevo en el negocio y quieres empezar con el sistema correcto desde el día 1</div>
+  </div>
+
+  <div style="max-width:780px; margin:32px auto 0; padding:0 20px;">
+    <h3 style="font-size:22px; margin-bottom:20px; font-family:'Oswald',sans-serif; text-transform:uppercase;">
+      <span class="orange">No es para ti si...</span>
+    </h3>
+    <div class="audience-grid">
+      <div class="audience-card no-card">Buscas hacerte rico de la noche a la mañana sin ningún esfuerzo</div>
+      <div class="audience-card no-card">No puedes dedicarle al menos 30 minutos diarios a tu prospección</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════ COMPARATIVA ════════════ -->
+<section>
+  <span class="section-label">La diferencia real</span>
+  <h2 class="section-title">Sin sistema <span class="orange">vs.</span><br>Con <span class="teal">Máquina de Prospectos™</span></h2>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th></th>
+        <th class="bad">Sin sistema</th>
+        <th class="good">Con el sistema</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Contactos por día</td>
+        <td class="bad">0-2 (reactivo)</td>
+        <td class="good">5-10 (proactivo)</td>
+      </tr>
+      <tr>
+        <td>Calificación previa</td>
+        <td class="bad">No existe</td>
+        <td class="good">Score A-B-C desde día 1</td>
+      </tr>
+      <tr>
+        <td>Tasa de conversión</td>
+        <td class="bad">2-3%</td>
+        <td class="good">20-35%</td>
+      </tr>
+      <tr>
+        <td>Respuesta a "es pirámide"</td>
+        <td class="bad">Te quedas sin palabras</td>
+        <td class="good">Reencuadre psicológico listo</td>
+      </tr>
+      <tr>
+        <td>Uso de IA</td>
+        <td class="bad">No la usa</td>
+        <td class="good">30+ prompts integrados</td>
+      </tr>
+      <tr>
+        <td>Seguimiento</td>
+        <td class="bad">1-2 intentos y abandona</td>
+        <td class="good">Protocolo de 7 contactos</td>
+      </tr>
+      <tr>
+        <td>Duplicación en el equipo</td>
+        <td class="bad">Depende de ti siempre</td>
+        <td class="good">Sistema enseñable desde día 1</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════ TESTIMONIALES ════════════ -->
+<div class="testimonials-bg full-section">
+  <div style="max-width:780px; margin:0 auto; padding:0 20px;">
+    <span class="section-label">Lo que dicen quienes ya lo aplican</span>
+    <h2 class="section-title">Resultados <span class="teal">reales</span></h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Llevaba 6 meses en el negocio y no había podido incorporar a nadie. Con el sistema C.E.R.R.A.R. incorporé a 3 personas en las primeras dos semanas. La diferencia está en que por fin tenía algo concreto que seguir, no solo motivación."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:var(--teal-d);">MG</div>
+        <div>
+          <div class="testi-name">María G.</div>
+          <div class="testi-role">Distribuidora independiente · Guadalajara, México</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Los prompts de IA me cambiaron la vida. Antes tardaba horas redactando mensajes. Ahora en 15 minutos tengo toda mi prospección del día lista y personalizada. El Anti-MLM Defense System me ayudó a no perder ni una sola conversación por la objeción de la pirámide."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:var(--orange);">CR</div>
+        <div>
+          <div class="testi-name">Carlos R.</div>
+          <div class="testi-role">Líder de equipo · Hermosillo, Sonora</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Lo que más me gustó fue el sistema de Score de prospectos. Antes perdía tiempo con personas que nunca iban a entrar. Ahora clasifico en 2 minutos y me enfoco solo en los A y B. Mi equipo creció 40% en 60 días sin trabajar más horas."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:#5A4FCF;">LP</div>
+        <div>
+          <div class="testi-name">Leticia P.</div>
+          <div class="testi-role">Networker con equipo de 28 personas · CDMX</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════ BONUS ════════════ -->
+<section class="bonus-section">
+  <span class="section-label">Valor adicional incluido</span>
+  <h2 class="section-title">Bonos <span class="gold">exclusivos</span></h2>
+  <p class="section-body">Además del sistema completo, obtienes estos recursos sin costo adicional:</p>
+
+  <div class="bonus-item">
+    <div class="bonus-badge">📱</div>
+    <div class="bonus-text">
+      <h4>Checklist Diario Imprimible</h4>
+      <p>Tu rutina de prospección de 30 minutos en una sola hoja. Lista para pegar donde la veas todos los días.</p>
+    </div>
+  </div>
+  <div class="bonus-item">
+    <div class="bonus-badge">🗺️</div>
+    <div class="bonus-text">
+      <h4>Mapa Visual del Proceso Completo</h4>
+      <p>Desde el primer contacto hasta el cierre, en un diagrama que puedes compartir con tu equipo.</p>
+    </div>
+  </div>
+  <div class="bonus-item">
+    <div class="bonus-badge">🎭</div>
+    <div class="bonus-text">
+      <h4>Simulador de Prospecto Escéptico</h4>
+      <p>Prompt especial para practicar con IA antes de hablar con personas reales. Perfecciona tu manejo de objeciones sin el miedo al rechazo.</p>
+    </div>
+  </div>
+  <div class="bonus-item">
+    <div class="bonus-badge">📈</div>
+    <div class="bonus-text">
+      <h4>Calculadora de Crecimiento 90 Días</h4>
+      <p>Ingresa tus metas y ve exactamente cuántos contactos diarios necesitas para alcanzarlas. Hazlo tangible, hazlo real.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════ GARANTÍA ════════════ -->
+<section>
+  <span class="section-label">Sin riesgo</span>
+  <h2 class="section-title">Garantía de <span class="teal">30 días</span></h2>
+
+  <div class="garantia-box">
+    <div class="garantia-seal">
+      <span class="num">30</span>
+      <span class="unit">DÍAS</span>
+    </div>
+    <h3 style="font-size:22px; margin-bottom:12px; text-transform:uppercase;">Tu inversión está 100% protegida</h3>
+    <p style="font-size:16px; color:rgba(255,255,255,.7); max-width:480px; margin:0 auto; line-height:1.7;">
+      Aplica el sistema durante 30 días. Si no ves una diferencia real en la calidad de tus conversaciones y en tu proceso de prospección, te devolvemos cada peso invertido.
+      Sin preguntas. Sin burocracia.
+    </p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════ PRECIO ════════════ -->
+<section id="precio">
+  <span class="section-label">Tu inversión hoy</span>
+  <h2 class="section-title center">Todo el sistema por<br><span class="teal">un solo pago</span></h2>
+
+  <div class="precio-box">
+    <span class="precio-badge">🔥 Precio Especial de Lanzamiento</span>
+    <div class="precio-antes">Valor real: $1,200 MXN</div>
+    <div class="precio-actual">
+      <span class="precio-moneda">$</span>199
+    </div>
+    <div class="precio-nota">MXN · Pago único · Sin suscripciones</div>
+
+    <ul class="precio-includes">
+      <li>Sistema completo de 14 capítulos</li>
+      <li>Método C.E.R.R.A.R.™ exclusivo</li>
+      <li>30+ prompts de IA listos para usar</li>
+      <li>Scripts por tipo de prospecto</li>
+      <li>Anti-MLM Defense System™</li>
+      <li>Protocolo de los 7 Contactos</li>
+      <li>3 casos reales analizados</li>
+      <li>Todos los bonos incluidos</li>
+      <li>Acceso de por vida</li>
+      <li>Garantía 30 días sin preguntas</li>
+    </ul>
+
+    <div class="urgencia-bar">
+      <div class="urgencia-icon">⚡</div>
+      <div class="urgencia-text">
+        <strong>Precio de lanzamiento limitado.</strong> Este precio puede subir en cualquier momento.
+        Asegura tu acceso hoy al precio más bajo que existirá.
+      </div>
+    </div>
+
+    <a href="https://wa.me/526678206761?text=Hola,%20quiero%20adquirir%20la%20M%C3%A1quina%20de%20Prospectos%20por%20%24199%20MXN" target="_blank" class="btn-cta" style="display:block; text-align:center; margin-top:8px;">
+      Sí, Quiero el Sistema Completo →
+    </a>
+    <p style="font-size:13px; color:rgba(255,255,255,.35); margin-top:16px;">
+      Pago 100% seguro · Acceso inmediato al sistema · Garantía 30 días
+    </p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════ FAQ ════════════ -->
+<div class="faq-section full-section">
+  <section>
+    <span class="section-label">Preguntas frecuentes</span>
+    <h2 class="section-title">Todo lo que necesitas <span class="teal">saber</span></h2>
+
+    <div class="faq-item">
+      <div class="faq-q">¿Para qué empresa de red de mercadeo funciona?</div>
+      <div class="faq-a">Para cualquiera. El sistema es agnóstico — funciona si estás en Omnilife, Herbalife, Amway, 4Life, Salud Total o cualquier otra red. Los principios de prospección y los prompts de IA se adaptan a tu empresa específica.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">¿Necesito experiencia en inteligencia artificial?</div>
+      <div class="faq-a">Cero experiencia necesaria. Los prompts están redactados y listos. Solo los copias en ChatGPT, Claude o cualquier IA que uses, personalizas con tu información y listo. Si puedes copiar y pegar, puedes usar este sistema.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">¿En cuánto tiempo veré resultados?</div>
+      <div class="faq-a">La mayoría de las personas aplican el Protocolo de 7 Contactos desde el primer día y ven respuestas mejoradas en sus conversaciones en la primera semana. El sistema de 90 días está diseñado para construir una red activa en ese tiempo con consistencia diaria.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">¿Cómo funciona la garantía de 30 días?</div>
+      <div class="faq-a">Si en los primeros 30 días aplicas el sistema y no ves una diferencia real en tus conversaciones, nos escribes y te devolvemos el 100% de tu inversión. Sin formularios complicados, sin excusas.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">¿Puedo compartirlo con mi equipo?</div>
+      <div class="faq-a">El acceso es personal. Si quieres que tu equipo tenga el sistema, cada integrante necesita su propia copia — lo cual es perfecto porque el sistema incluye un capítulo entero sobre cómo duplicarlo en tu red.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">¿Qué formato tiene el sistema?</div>
+      <div class="faq-a">Es un sistema digital completo en formato PDF que puedes leer en tu teléfono, tablet o computadora. Acceso inmediato tras tu compra, sin esperas ni envíos.</div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════ FOOTER CTA ════════════ -->
+<div class="footer-cta">
+  <h2>El siguiente paso<br><span class="teal">es tuyo</span></h2>
+  <p>
+    Tienes el sistema. Tienes la garantía. Tienes el precio más bajo que existirá.
+    La única pregunta es si vas a seguir improvisando o vas a convertirte en una
+    <strong>Máquina de Prospectos™</strong>.
+  </p>
+  <a href="https://wa.me/526678206761?text=Hola,%20quiero%20adquirir%20la%20M%C3%A1quina%20de%20Prospectos%20por%20%24199%20MXN" target="_blank" class="btn-cta teal-btn">
+    Empezar Hoy por Solo $199 MXN →
+  </a>
+  <br>
+  <a   href="https://wa.me/526678206761?text=Hola,%20quiero%20adquirir%20la%20M%C3%A1quina%20de%20Prospectos%20por%20%24199%20MXN"
+     target="_blank"
+     class="btn-cta"
+     style="display:inline-block; margin-top:14px; background:linear-gradient(135deg,#128C7E,#25D366); animation:none; box-shadow:0 0 24px rgba(37,211,102,.4);">
+    💬 Comprar por WhatsApp
+  </a>
+  <p class="btn-sub" style="margin-top:14px;">Acceso inmediato · Garantía 30 días · Sin suscripciones</p>
+</div>
+
+<!-- FOOTER LEGAL -->
+<div class="footer-legal">
+  <strong>Máquina de Prospectos™</strong> · Sistema de Prospección con IA · © 2026 · Todos los derechos reservados<br>
+  Los resultados mencionados son testimoniales individuales y no garantizan los mismos resultados para todos los usuarios.<br>
+  Los resultados dependen del esfuerzo, consistencia y aplicación de cada persona.
+</div>
+
+<!-- STICKY CTA MOBILE -->
+<div class="sticky-cta">
+  <div class="sticky-price">
+    $199 <span style="font-size:14px;color:var(--teal-l);">MXN</span>
+    <small>Pago único · Sin suscripción</small>
+  </div>
+  <a href="https://wa.me/526678206761?text=Hola,%20quiero%20adquirir%20la%20M%C3%A1quina%20de%20Prospectos%20por%20%24199%20MXN" target="_blank" class="sticky-btn">Quiero el Sistema →</a>
+</div>
+
+</body>
+</html>
